@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Виселица</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 20px 12px;
+  background: #d8cbb5;
+  font-family: Georgia, serif;
+  color: #39352e;
+}
+
+.paper {
+  max-width: 720px;
+  margin: auto;
+  padding: 25px 24px 30px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 30px,
+      #b9d4df 31px,
+      transparent 32px
+    ),
+    #fffdf4;
+  box-shadow: 3px 5px 18px #665b4c66;
+  border-radius: 3px;
+  position: relative;
+}
+
+.paper:before {
+  content: "";
+  position: absolute;
+  left: 48px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #e6a8a8;
+}
+
+h1 {
+  text-align: center;
+  font-size: 34px;
+  letter-spacing: 5px;
+  margin: 0 0 5px;
+  font-weight: normal;
+}
+
+.subtitle {
+  text-align: center;
+  color: #8c8172;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+.drawing {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: 210px;
+  margin: 0 auto 5px;
+}
+
+.pencil {
+  fill: none;
+  stroke: #49443d;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.word {
+  text-align: center;
+  font-size: clamp(24px, 6vw, 37px);
+  letter-spacing: 7px;
+  font-weight: bold;
+  min-height: 55px;
+  margin: 8px 0 18px;
+  overflow-wrap: anywhere;
+}
+
+.section-title {
+  text-align: center;
+  font-size: 16px;
+  margin: 13px 0 9px;
+}
+
+.keyboard {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+  max-width: 520px;
+  margin: auto;
+}
+
+.key {
+  border: 1px solid #a69b88;
+  background: #fffdf7;
+  color: #39352e;
+  min-height: 43px;
+  border-radius: 4px;
+  font-family: Georgia, serif;
+  font-size: 19px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #b5a995;
+}
+
+.key:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.key:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.key.good {
+  background: #dce9d5;
+  color: #38603a;
+  box-shadow: none;
+}
+
+.key.bad {
+  background: #f0d9d4;
+  color: #9a5147;
+  text-decoration: line-through;
+  box-shadow: none;
+}
+
+.used {
+  text-align: center;
+  line-height: 1.8;
+  min-height: 28px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.good-text { color: #477849; }
+.bad-text { color: #b05b50; }
+
+.stats {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 25px;
+  margin: 16px 0;
+  font-size: 16px;
+}
+
+.message {
+  text-align: center;
+  font-size: 19px;
+  font-weight: bold;
+  min-height: 28px;
+  margin: 12px 0;
+}
+
+.new-game {
+  display: block;
+  margin: 17px auto 0;
+  padding: 12px 27px;
+  border: 1px solid #857866;
+  background: #e9dfc9;
+  color: #39352e;
+  font-family: Georgia, serif;
+  font-size: 17px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.new-game:hover { background: #ded0b5; }
+
+.hint-button {
+  background: #e8dfc9;
+  border: 1px dashed #857866;
+  display: block;
+  margin: 12px auto;
+  padding: 12px 22px;
+  font-size: 17px;
+  font-family: Georgia, serif;
+  cursor: pointer;
+  border-radius: 4px;
+  color: #39352e;
+}
+
+.hint-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #0008;
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.hint-box {
+  background: #fffdf4;
+  padding: 25px 20px;
+  max-width: 340px;
+  width: 100%;
+  text-align: center;
+  border: 2px solid #a69b88;
+  box-shadow: 0 5px 20px #0004;
+  border-radius: 5px;
+}
+
+.hint-box h2 {
+  font-weight: normal;
+}
+
+.hint-letter {
+  font-size: 30px;
+  font-weight: bold;
+  margin: 20px 0;
+}
+
+.rules {
+  text-align: center;
+  font-size: 13px;
+  color: #827969;
+  margin-top: 20px;
+}
+
+@media(max-width: 420px) {
+  body { padding: 8px 5px; }
+  .paper { padding: 20px 10px 24px; }
+  .paper:before { left: 23px; }
+  h1 { font-size: 27px; }
+  .keyboard { gap: 5px; }
+  .key { min-height: 42px; font-size: 17px; }
+  .stats { gap: 12px; font-size: 14px; }
+}
+</style>
+</head>
+
+<body>
+<div class="paper">
+
+  <h1>ВИСЕЛИЦА</h1>
+  <div class="subtitle">Классическая игра на бумаге</div>
+
+  <svg class="drawing" viewBox="0 0 260 210">
+    <g class="pencil">
+
+      <!-- Виселица -->
+      <path d="M25 190 L160 190"/>
+      <path d="M55 190 L55 15 L155 15 L155 40"/>
+
+      <!-- Монстрик -->
+      <circle id="head" cx="155" cy="58" r="18"
+              style="display:none"/>
+
+      <path id="body" d="M155 76 L155 125"
+            style="display:none"/>
+
+      <path id="leftArm" d="M155 88 L127 110"
+            style="display:none"/>
+
+      <path id="rightArm" d="M155 88 L183 110"
+            style="display:none"/>
+
+      <path id="leftLeg" d="M155 125 L130 157"
+            style="display:none"/>
+
+      <path id="rightLeg" d="M155 125 L180 157"
+            style="display:none"/>
+
+      <!-- Рога -->
+      <path id="hornLeft" d="M143 43 L135 25 L150 34"
+            style="display:none"/>
+
+      <path id="hornRight" d="M167 43 L175 25 L160 34"
+            style="display:none"/>
+
+      <!-- Хвост -->
+      <path id="tail"
+            d="M155 125 Q205 125 205 155 Q205 175 185 165"
+            style="display:none"/>
+
+    </g>
+  </svg>
+
+  <div class="word" id="word">_ _ _ _ _</div>
+
+  <div class="stats">
+    <span>Ошибки: <b id="mistakes">0</b> / 9</span>
+    <span>Победы: <b id="wins">0</b></span>
+    <span>Поражения: <b id="losses">0</b></span>
+  </div>
+
+  <div class="section-title">Выбранные буквы</div>
+
+  <div class="used">
+    <span class="good-text" id="goodLetters">✓ —</span>
+    <span class="bad-text" id="badLetters"> ✗ —</span>
+  </div>
+
+  <div class="section-title">Выбирай букву</div>
+
+  <div class="keyboard" id="keyboard"></div>
+
+  <div class="message" id="message"></div>
+
+  <button
+    class="hint-button"
+    id="hintButton"
+    onclick="showHint()"
+    style="display:none">
+    ✎ Хочу подсказку!
+  </button>
+
+  <button class="new-game" onclick="newGame()">
+    Новая игра
+  </button>
+
+  <div class="rules">
+    Угадай слово, пока монстрик не будет нарисован полностью.
+  </div>
+
+</div>
+
+<!-- Окно подсказки -->
+<div class="hint-overlay" id="hintWindow">
+  <div class="hint-box">
+    <h2>Подсказка!</h2>
+    <p>В загаданном слове есть буква:</p>
+
+    <div class="hint-letter" id="hintText">А</div>
+
+    <button class="new-game" onclick="closeHint()">
+      Понятно!
+    </button>
+  </div>
+</div>
+
+<script>
+
+const words = [
+  "КОШКА", "СОБАКА", "МЕДВЕДЬ", "ЗАЯЦ",
+  "ЛИСА", "ВОЛК", "ТИГР", "ЛЕВ", "ЛОШАДЬ",
+  "КОРОВА", "СЛОН", "ЖИРАФ", "ОБЕЗЬЯНА",
+  "ПОПУГАЙ", "ЧЕРЕПАХА", "БЕЛКА", "ЁЖ",
+  "ДОМ", "СТОЛ", "СТУЛ", "ШКАФ", "ДВЕРЬ",
+  "ОКНО", "ТЕЛЕФОН", "КОМПЬЮТЕР", "КАРАНДАШ",
+  "ТЕТРАДЬ", "КНИГА", "ЛАМПА", "ЧАСЫ",
+  "ЗЕРКАЛО", "ПОДУШКА", "КРОВАТЬ",
+  "ЯБЛОКО", "БАНАН", "АПЕЛЬСИН", "МОРКОВЬ",
+  "КАРТОФЕЛЬ", "КОНФЕТА", "ШОКОЛАД",
+  "АРБУЗ", "ХЛЕБ", "СЫР", "ПИРОГ",
+  "ДЕРЕВО", "ОБЛАКО", "РЕКА", "МОРЕ",
+  "ГОРА", "ЛЕС", "ЦВЕТОК", "СНЕГ",
+  "ДОЖДЬ", "СОЛНЦЕ", "ЗВЕЗДА", "ОСТРОВ",
+  "ГОРОД", "ДЕРЕВНЯ", "МАШИНА", "ПОЕЗД",
+  "САМОЛЁТ", "ВЕЛОСИПЕД", "КОРАБЛЬ",
+  "КЛЮЧ", "МОЛОТОК", "НОЖНИЦЫ", "ЧЕМОДАН",
+  "РЮКЗАК", "КОРОБКА", "ИГРУШКА",
+  "ПИРАМИДА", "КОЛЕСО", "ВЕРТОЛЁТ",
+  "БАБОЧКА", "КРОКОДИЛ", "ПИНГВИН",
+  "ВОДОПАД", "ПЕЩЕРА", "РАКЕТА",
+  "ПАРОВОЗ", "ФОНАРЬ", "БИБЛИОТЕКА",
+  "МУЗЫКА", "СКРИПКА", "ГИТАРА",
+  "ПЛАНЕТА", "КОСМОС", "КОМЕТА",
+  "КАЛЕНДАРЬ", "БУМАГА", "КОНВЕРТ",
+  "ПЕЧЕНЬЕ", "КОЛБАСА", "КАПУСТА"
+];
+
+const alphabet =
+  "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ".split("");
+
+let word = "";
+let selected = [];
+let mistakes = 0;
+let finished = false;
+let hintUsed = false;
+
+let wins = 0;
+let losses = 0;
+
+const parts = [
+  "head",
+  "body",
+  "leftArm",
+  "rightArm",
+  "leftLeg",
+  "rightLeg",
+  "hornLeft",
+  "hornRight",
+  "tail"
+];
+
+function newGame() {
+
+  word = words[Math.floor(Math.random() * words.length)];
+
+  selected = [];
+  mistakes = 0;
+  finished = false;
+  hintUsed = false;
+
+  document.getElementById("message").textContent = "";
+  document.getElementById("hintButton").style.display = "none";
+document.getElementById("hintWindow").style.display = "none";
+
+  makeKeyboard();
+  draw();
+}
+
+function draw() {
+
+  document.getElementById("mistakes").textContent = mistakes;
+  document.getElementById("wins").textContent = wins;
+  document.getElementById("losses").textContent = losses;
+
+  document.getElementById("word").textContent =
+    [...word].map(letter =>
+      selected.includes(letter) ? letter : "_"
+    ).join(" ");
+
+  const good = selected.filter(letter => word.includes(letter));
+  const bad = selected.filter(letter => !word.includes(letter));
+
+  document.getElementById("goodLetters").textContent =
+    "✓ " + (good.join(" ") || "—");
+
+  document.getElementById("badLetters").textContent =
+    "✗ " + (bad.join(" ") || "—");
+
+  parts.forEach((part, index) => {
+    document.getElementById(part).style.display =
+      index < mistakes ? "block" : "none";
+  });
+
+  checkEnd();
+
+  const hiddenCount = [...new Set(word)]
+    .filter(letter => !selected.includes(letter)).length;
+
+  const hintButton = document.getElementById("hintButton");
+
+  hintButton.style.display =
+    mistakes >= 6 &&
+    hiddenCount >= 1 &&
+    !hintUsed &&
+    !finished
+      ? "block"
+      : "none";
+
+  updateKeyboard();
+}
+
+function makeKeyboard() {
+
+  const keyboard = document.getElementById("keyboard");
+  keyboard.innerHTML = "";
+
+  alphabet.forEach(letter => {
+
+    const button = document.createElement("button");
+
+    button.className = "key";
+    button.textContent = letter;
+    button.id = "key-" + letter;
+
+    button.onclick = () => chooseLetter(letter);
+
+    keyboard.appendChild(button);
+  });
+}
+
+function updateKeyboard() {
+
+  alphabet.forEach(letter => {
+
+    const button = document.getElementById("key-" + letter);
+
+    if (!button) return;
+
+    button.disabled = selected.includes(letter) || finished;
+
+    button.classList.remove("good", "bad");
+
+    if (selected.includes(letter)) {
+
+      button.classList.add(
+        word.includes(letter) ? "good" : "bad"
+      );
+    }
+  });
+}
+
+function chooseLetter(letter) {
+
+  if (finished || selected.includes(letter)) return;
+
+  selected.push(letter);
+
+  if (!word.includes(letter)) {
+    mistakes++;
+  }
+
+  draw();
+}
+
+function showHint() {
+
+  if (finished || hintUsed || mistakes < 6) return;
+
+  const hiddenLetters = [...new Set(word)]
+    .filter(letter => !selected.includes(letter));
+
+  if (hiddenLetters.length === 0) return;
+
+  const letter = hiddenLetters[
+    Math.floor(Math.random() * hiddenLetters.length)
+  ];
+
+  selected.push(letter);
+  hintUsed = true;
+
+  document.getElementById("hintText").textContent = letter;
+
+  document.getElementById("hintWindow").style.display = "flex";
+
+  draw();
+}
+
+function closeHint() {
+  document.getElementById("hintWindow").style.display = "none";
+}
+
+function checkEnd() {
+
+  if (finished) return;
+
+  const won = [...word].every(letter =>
+    selected.includes(letter)
+  );
+
+  if (won) {
+
+    finished = true;
+    wins++;
+
+    document.getElementById("message").textContent =
+      "🎉 Победа! Ты угадал слово: " + word;
+
+  } else if (mistakes >= 9) {
+
+    finished = true;
+    losses++;
+
+    document.getElementById("message").textContent =
+      "😔 Ты проиграл! Слово было: " + word;
+  }
+
+  document.getElementById("wins").textContent = wins;
+  document.getElementById("losses").textContent = losses;
+}
+
+document.addEventListener("keydown", event => {
+
+  const letter = event.key.toUpperCase();
+
+  if (alphabet.includes(letter)) {
+    chooseLetter(letter);
+  }
+});
+
+newGame();
+
+</script>
+
+</body>
+</html>
